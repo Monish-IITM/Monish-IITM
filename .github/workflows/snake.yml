@@ -14,6 +14,28 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
+      - name: Check contribution data
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api graphql -f query='
+          {
+            user(login: "Monish-IITM") {
+              contributionsCollection {
+                contributionCalendar {
+                  totalContributions
+                  weeks {
+                    contributionDays {
+                      date
+                      contributionCount
+                      contributionLevel
+                    }
+                  }
+                }
+              }
+            }
+          }' --jq '.data.user.contributionsCollection.contributionCalendar | {total: .totalContributions, active_days: [.weeks[].contributionDays[] | select(.contributionCount > 0)]}'
+
       - name: Generate contribution snake
         uses: Platane/snk/svg-only@v3
         with:
